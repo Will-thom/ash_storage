@@ -112,6 +112,17 @@ defmodule MyApp.Post do
 end
 ```
 
+You can customize the stored blob key with `path`. The callback receives the
+service context and the current changeset:
+
+```elixir
+has_one_attached :avatar do
+  path fn ctx, _changeset ->
+    "avatars/#{ctx.actor.org_id}/#{AshStorage.generate_key()}"
+  end
+end
+```
+
 This automatically adds:
 
 - `has_one :cover_image` / `has_many :documents` relationships to load attachments

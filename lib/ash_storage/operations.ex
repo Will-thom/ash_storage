@@ -34,6 +34,8 @@ defmodule AshStorage.Operations do
   - `:metadata` - additional metadata map
   - `:actor` - the actor performing the operation
   - `:tenant` - the tenant
+
+  If the attachment defines a custom `path`, it is used as the blob key.
   """
   def attach(record, attachment_name, io, opts \\ []) do
     {arg_opts, action_opts} = Keyword.split(opts, [:filename, :content_type, :metadata])
@@ -83,10 +85,10 @@ defmodule AshStorage.Operations do
       checksum = Keyword.get(arg_opts, :checksum, "")
       metadata = Keyword.get(arg_opts, :metadata, %{})
 
-      key = AshStorage.generate_key()
       blob_resource = Info.storage_blob_resource!(resource)
 
-      with {:ok, blob} <-
+      with {:ok, key} <- AshStorage.Key.generate(attachment_def, ctx, opts),
+           {:ok, blob} <-
              Ash.create(
                blob_resource,
                %{

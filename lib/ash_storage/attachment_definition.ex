@@ -5,6 +5,7 @@ defmodule AshStorage.AttachmentDefinition do
     :type,
     :service,
     :dependent,
+    :path,
     :sort,
     :__spark_metadata__,
     analyzers: [],
@@ -28,6 +29,12 @@ defmodule AshStorage.AttachmentDefinition do
       doc:
         "What to do with the attachment when the parent record is destroyed. `:purge` deletes the blob and file, `:detach` removes the association, `false` does nothing.",
       default: :purge
+    ],
+    path: [
+      type: :any,
+      doc:
+        "A custom storage path for uploaded files. Accepts a string or a function with arity 0, 1, or 2. Arity 2 functions receive the service context and the current changeset or direct upload options.",
+      required: false
     ]
   ]
 

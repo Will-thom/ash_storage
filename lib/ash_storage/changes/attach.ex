@@ -86,6 +86,8 @@ defmodule AshStorage.Changes.Attach do
 
       with {:ok, blob} <-
              upload_and_create_blob(resource, service_mod, ctx, io, context_opts,
+               attachment_def: attachment_def,
+               changeset: changeset,
                filename: filename,
                content_type: content_type,
                metadata: metadata
@@ -249,12 +251,12 @@ defmodule AshStorage.Changes.Attach do
     metadata = Keyword.get(opts, :metadata, %{})
 
     data = read_io(io)
-    key = AshStorage.generate_key()
     checksum = :crypto.hash(:md5, data) |> Base.encode64()
     byte_size = byte_size(data)
     ctx = Context.put_expected_md5(ctx, checksum)
 
-    with {:ok, extra_blob_attrs} <- normalize_upload(service_mod.upload(key, data, ctx)) do
+    with {:ok, key} <- AshStorage.Key.generate(opts[:attachment_def], ctx, opts[:changeset]),
+         {:ok, extra_blob_attrs} <- normalize_upload(service_mod.upload(key, data, ctx)) do
       blob_resource = Info.storage_blob_resource!(resource)
 
       blob_attrs =
